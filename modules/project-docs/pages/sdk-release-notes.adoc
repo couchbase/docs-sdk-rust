@@ -31,6 +31,22 @@ Binary compatibility is not guaranteed for any {name-sdk} release, and you shoul
 
 
 
+[v1.1.2]
+=== Version 1.1.2 (3 December 2026)
+
+Version 1.1.2 is a maintenance release for the Rust SDK 1.1.
+
+https://docs.rs/couchbase/1.1.2/couchbase/[API Documentation]
+
+==== Fixed issues
+
+* https://jira.issues.couchbase.com/browse/RSCBC-324[RSCBC-324]:
+Fixed a Tokio task leak where the orphan reporter's background task kept running after the cluster was dropped.
+* https://jira.issues.couchbase.com/browse/RSCBC-329[RSCBC-329]:
+Fixed an issue where, after a cached prepared query plan failed, the fallback request sent both the `statement` and `prepared` fields to the Query service.
+* https://jira.issues.couchbase.com/browse/RSCBC-331[RSCBC-331]:
+Fixed an issue where the `db.query.text` attribute was missing from query spans for queries using positional or named parameters.
+
 [v1.1.1]
 === Version 1.1.1 (3 November 2026)
 
