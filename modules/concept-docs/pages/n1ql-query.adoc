@@ -138,7 +138,7 @@ Here's how to specify the `RequestPlus` scan consistency level:
 include::devguide:example$src/queries.rs[tag=request_plus_query,indent=0]
 ----
 
-And the `AtPlus` level is represented with `QueryScanConsistency.ConsistentWith`:
+And the `AtPlus` level is set with `ScanConsistency::AtPlus(state)`, where `state` is a `MutationState` made from the results of your writes:
 
 [source,rust]
 ----

@@ -45,7 +45,7 @@ The above example demonstrates returning the results as `serde_json::Value`, a f
 include::howtos:partial$n1ql-placeholders.adoc[]
 include::howtos:partial$n1ql-scan-consistency.adoc[]
 
-And the `AtPlus` level is represented with `ScanConsistency.AtPlus`, combined with `consistent_with`:
+And the `AtPlus` level is set with `ScanConsistency::AtPlus(state)`, where `state` is a `MutationState` made from the results of your writes:
 
 [source,rust]
 ----
