@@ -196,6 +196,44 @@ E.....@.@.............+....Z.'yZ..#........
 ====
 
 
+[#hostname-validation]
+=== Hostname Validation
+
+When you connect with TLS, the SDK checks that the address it connects to matches an address in the server's certificate.
+If the address does not match, the SDK refuses to connect.
+
+During development, use `127.0.0.1` in the connection string instead of `localhost` when you connect to a local single-node cluster.
+
+If you must turn off this check, build the SDK with the `native-tls` Cargo feature, which is not enabled by default:
+
+[source,toml,subs="attributes+"]
+----
+couchbase = { version = "{sdk_current_version}", features = ["native-tls"] }
+----
+
+Then set `danger_accept_invalid_hostnames(true)` in `TlsOptions`:
+
+[source,rust]
+----
+let cluster = Cluster::connect(
+    "couchbases://node1.example.com",
+    ClusterOptions::new(Authenticator::PasswordAuthenticator(
+        PasswordAuthenticator::new(username, password),
+    ))
+    .tls_options(TlsOptions::new().danger_accept_invalid_hostnames(true)),
+)
+.await?;
+----
+
+NOTE: With the `native-tls` feature, `add_ca_certificate` takes a `tokio_native_tls::native_tls::Certificate`.
+
+[WARNING]
+====
+With hostname validation off, the SDK accepts a trusted certificate that was issued for a different host, so it does not detect some attacks.
+Turn it off only if you understand the risk.
+It's almost always better to fix the cause, such as the address in the connection string or the names in the certificate.
+====
+
 
 == Alternate Addresses and Custom Ports
 
