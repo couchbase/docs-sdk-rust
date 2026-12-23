@@ -24,7 +24,17 @@ The examples below use these imports:
 include::devguide:example$src/search.rs[tag=imports,indent=0]
 ----
 
-Search queries are executed at Cluster level (not bucket or collection).
+Search queries are executed at the Scope level.
+
+The examples search an index called `travel-sample-index-hotel-description`.
+
+:search-index: travel-sample-index-hotel-description
+:search-index-description:
+:search-index-scoped:
+:search-index-scope-only:
+
+include::{version-common}@sdk:shared:partial$search-index-prerequisites.adoc[]
+
 Here is a simple MatchQuery that looks for the text “swanky” using a defined index:
 
 [source,rust]
