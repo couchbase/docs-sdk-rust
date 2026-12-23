@@ -225,7 +225,16 @@ let cluster = Cluster::connect(
 .await?;
 ----
 
-NOTE: With the `native-tls` feature, `add_ca_certificate` takes a `tokio_native_tls::native_tls::Certificate`.
+With the `native-tls` feature, `add_ca_certificate` takes a different certificate type.
+If you add your cluster's certificate, add `tokio-native-tls = "0.3"` to your dependencies, and load the certificate with this code:
+
+[source,rust]
+----
+let pem = std::fs::read("/path/to/cluster-root-certificate.pem")?;
+let ca_cert = tokio_native_tls::native_tls::Certificate::from_pem(&pem)?;
+----
+
+When you fix the address or the certificate, remove both the setting and the `native-tls` feature.
 
 [WARNING]
 ====
