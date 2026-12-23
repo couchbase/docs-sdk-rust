@@ -8,6 +8,7 @@ use couchbase::management::users::user::{Role, User};
 use couchbase::options::query_index_mgmt_options::{
     CreatePrimaryQueryIndexOptions, CreateQueryIndexOptions,
 };
+use std::time::Duration;
 
 async fn bucket_manager(cluster: Cluster) {
     // #tag::bucket[]
@@ -25,6 +26,16 @@ async fn bucket_manager(cluster: Cluster) {
         Err(e) => println!("Error: {e}"),
     }
     // #end::bucket[]
+
+    // #tag::wait_for_bucket[]
+    let bucket = cluster.bucket("hello");
+
+    match tokio::time::timeout(Duration::from_secs(10), bucket.wait_until_ready(None)).await {
+        Ok(Ok(_)) => println!("Bucket is ready"),
+        Ok(Err(e)) => println!("Error: {e}"),
+        Err(_) => println!("Timed out waiting for the bucket"),
+    }
+    // #end::wait_for_bucket[]
 
     // #tag::flush[]
     match bucket_manager.get_bucket("hello", None).await {
