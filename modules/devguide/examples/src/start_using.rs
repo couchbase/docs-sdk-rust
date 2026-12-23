@@ -75,6 +75,27 @@ pub async fn secure_connection() -> Result<(), ExamplesError> {
     Ok(())
 }
 
+pub async fn secure_connection_from_string() -> Result<(), ExamplesError> {
+    let username = "<your-username>";
+    let password = "<your-password>";
+    let ca_pem = "-----BEGIN CERTIFICATE-----\n...\n-----END CERTIFICATE-----";
+    // tag::secure-connection-string[]
+    // Unwrap used for brevity; handle errors as appropriate in production code.
+    let ca_cert = CertificateDer::from_pem_slice(ca_pem.as_bytes()).unwrap();
+
+    let cluster = Cluster::connect(
+        "couchbases://node1.example.com",
+        ClusterOptions::new(Authenticator::PasswordAuthenticator(
+            PasswordAuthenticator::new(username, password),
+        ))
+        .tls_options(TlsOptions::new().add_ca_certificate(ca_cert)),
+    )
+    .await?;
+    // end::secure-connection-string[]
+
+    Ok(())
+}
+
 pub async fn insecure_connection() -> Result<(), ExamplesError> {
     let username = "<your-username>";
     let password = "<your-password>";
