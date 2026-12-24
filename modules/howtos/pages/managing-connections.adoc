@@ -77,6 +77,9 @@ include::devguide:example$src/start_using.rs[tag=bucket-wait-until-ready,indent=
 If not present, then the first Key Value (KV) operation on the bucket will wait for it to be ready.
 Any issues opening that bucket (for instance, if it does not exist), will result in an error being returned from that data operation.
 
+By default, `wait_until_ready` waits for all available services.
+To wait for the services your application uses, pass them in https://docs.rs/couchbase/latest/couchbase/options/diagnostic_options/struct.WaitUntilReadyOptions.html[`WaitUntilReadyOptions`], for example `WaitUntilReadyOptions::new().service_types(vec![ServiceType::KV, ServiceType::QUERY])`.
+
 Other timeout issues may occur when using the SDK located geographically separately from the Couchbase Server cluster --
 this is xref:project-docs:compatibility.adoc#network-requirements[not recommended in production deployments], but often occurs during development.
 See the <<working-in-the-cloud,Cloud section>> below for some suggestions of settings adjustments.
