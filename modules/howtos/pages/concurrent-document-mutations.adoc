@@ -29,4 +29,6 @@ include::{version-common}@sdk:shared:partial$cas.adoc[tag=locking]
 include::devguide:example$src/kv_operations.rs[tag=locking,indent=0]
 ----
 
-If the item has already been locked, the server will respond with `CasMismatch` which means that the operation could not be executed temporarily, but may succeed later on.
+If the item is already locked, the SDK retries a _get-and-lock_, or a mutation without the correct CAS, until the lock is released.
+To limit the wait, wrap the operation in `tokio::time::timeout`.
+An _unlock_ with the wrong CAS fails immediately with `CasMismatch`.
