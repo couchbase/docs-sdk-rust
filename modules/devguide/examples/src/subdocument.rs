@@ -299,6 +299,20 @@ pub async fn array_insert(collection: Collection) -> Result<(), ExamplesError> {
     Ok(())
 }
 
+pub async fn array_replace(collection: Collection) -> Result<(), ExamplesError> {
+    // #tag::array_replace[]
+    let result = collection
+        .mutate_in(
+            "hotel_1368",
+            &[MutateInSpec::replace("public_likes[0]", "Mike Rutherford", None)?],
+            None,
+        )
+        .await;
+    // #end::array_replace[]
+
+    Ok(())
+}
+
 pub async fn counter_increment(collection: Collection) -> Result<(), ExamplesError> {
     // #tag::counter_increment[]
     let result = collection
