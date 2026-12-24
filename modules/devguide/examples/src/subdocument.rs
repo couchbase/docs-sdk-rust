@@ -422,3 +422,41 @@ pub async fn durability(collection: Collection) -> Result<(), ExamplesError> {
 
     Ok(())
 }
+
+pub async fn xattr_write(collection: Collection) -> Result<(), ExamplesError> {
+    // #tag::xattr_write[]
+    collection
+        .mutate_in(
+            "hotel_1368",
+            &[MutateInSpec::upsert(
+                "audit.reviewed_by",
+                "jsmith",
+                UpsertSpecOptions::new().xattr(true).create_path(true),
+            )?],
+            None,
+        )
+        .await?;
+    // #end::xattr_write[]
+
+    Ok(())
+}
+
+pub async fn xattr_read(collection: Collection) -> Result<(), ExamplesError> {
+    // #tag::xattr_read[]
+    let result = collection
+        .lookup_in(
+            "hotel_1368",
+            &[LookupInSpec::get(
+                "audit.reviewed_by",
+                GetSpecOptions::new().xattr(true),
+            )],
+            None,
+        )
+        .await?;
+
+    let reviewer = result.content_as::<String>(0)?;
+    println!("Reviewed by: {reviewer}"); // jsmith
+    // #end::xattr_read[]
+
+    Ok(())
+}
