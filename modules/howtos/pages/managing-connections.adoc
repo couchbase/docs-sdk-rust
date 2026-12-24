@@ -191,6 +191,14 @@ The next step is to enable encryption and pass it the path to the certificate fi
 include::devguide:example$src/start_using.rs[tag=secure-connection,indent=0]
 ----
 
+If you have the CA certificate as a string instead of a file, use `CertificateDer::from_pem_slice`, a method of the `PemObject` trait.
+In this sample, `ca_pem` is a string that holds the certificate text, including the `BEGIN CERTIFICATE` and `END CERTIFICATE` lines.
+
+[source,rust]
+----
+include::devguide:example$src/start_using.rs[tag=secure-connection-string,indent=0]
+----
+
 If you want to verify it's actually working, you can use a tool like [.cmd]`tcpdump`.
 For example, an unencrypted upsert request looks like this (using `sudo tcpdump -i lo0 -A -s 0 port 11210`):
 
