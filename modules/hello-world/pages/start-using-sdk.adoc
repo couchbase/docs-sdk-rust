@@ -135,7 +135,7 @@ For links and more information on these and other integrations across the {name_
 
 === Grab the Code
 
-If you're all set up and in a real hurry, just grab this code sample and add in your Capella details.
+If you're all set up, copy this code sample and add your Capella details.
 
 .Complete Hello World code sample [*Click to open or collapse the listing*]
 [%collapsible]
