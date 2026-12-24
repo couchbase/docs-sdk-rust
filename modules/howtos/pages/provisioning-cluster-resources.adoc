@@ -9,7 +9,7 @@
 
 [abstract]
 {description}
-Common use cases are outlined here, less common use cases are covered in the https://docs.couchbase.com/sdk-api/couchbase-rust-client/[API docs].
+Common use cases are outlined here, less common use cases are covered in the {sdk-api-link}[API docs].
 
 include::{version-common}@sdk:shared:partial$flush-info-pars.adoc[tag=management-intro]
 
@@ -108,9 +108,7 @@ include::devguide:example$src/cluster_resources.rs[tag=flush,indent=0]
 
 The CollectionManager interface may be used to create and delete scopes and collections from the Couchbase cluster.
 It is instantiated through the `Bucket.collections()` method.
-// TODO update once API reference is live
-// Refer to the https://docs.couchbase.com/sdk-api/couchbase-scala-client/com/couchbase/client/scala/manager/collection/index.html[`CollectionManager` and `AsyncCollectionManager` API documentation]
-// for further details.
+For all the methods, see the {sdk-api-link}management/collections/collection_manager/struct.CollectionManager.html[`CollectionManager` API documentation].
 
 [source,rust]
 ----
