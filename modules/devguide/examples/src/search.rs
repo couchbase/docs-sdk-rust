@@ -82,10 +82,10 @@ pub async fn handling_results(scope: Scope) -> Result<(), ExamplesError> {
 pub async fn consistency(scope: Scope) -> Result<(), ExamplesError> {
     // #tag::consistency[]
     let insert_result = scope
-        .collection("hotels")
+        .collection("hotel")
         .insert(
             "newHotel",
-            json!({"name": "Hotel California", "desc": "Such a lonely place"}),
+            json!({"name": "Hotel California", "description": "Such a lonely place"}),
             None,
         )
         .await?;

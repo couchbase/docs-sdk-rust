@@ -1,6 +1,8 @@
 use crate::examples_error::ExamplesError;
+use couchbase::authenticator::{Authenticator, PasswordAuthenticator};
 use couchbase::cluster::Cluster;
 use couchbase::management::users::user::{Role, User};
+use couchbase::options::cluster_options::ClusterOptions;
 
 pub async fn create_user(cluster: Cluster) -> Result<(), ExamplesError> {
     // #tag::upsertuser[]
@@ -37,6 +39,15 @@ pub async fn change_password(cluster: Cluster) -> Result<(), ExamplesError> {
     // #tag::changepassword[]
     let mgr = cluster.users();
     mgr.change_password("new-password", None).await?;
+
+    // Connect again with the new password.
+    let cluster = Cluster::connect(
+        "couchbase://your-ip",
+        ClusterOptions::new(Authenticator::PasswordAuthenticator(
+            PasswordAuthenticator::new("username", "new-password"),
+        )),
+    )
+    .await?;
     // #end::changepassword[]
 
     Ok(())

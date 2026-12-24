@@ -10,6 +10,7 @@ use couchbase::options::query_options::{QueryOptions, ScanConsistency};
 use couchbase::scope::Scope;
 use futures_util::StreamExt;
 use serde::Deserialize;
+use std::time::Duration;
 use std::vec;
 
 pub async fn simple() -> Result<(), ExamplesError> {
@@ -97,6 +98,21 @@ pub async fn at_plus_query(cluster: Cluster) -> Result<(), ExamplesError> {
         )
         .await?;
     // #end::atplus[]
+
+    Ok(())
+}
+
+pub async fn timeout_query(cluster: Cluster) -> Result<(), ExamplesError> {
+    // #tag::timeout[]
+    let result = cluster
+        .bucket("travel-sample")
+        .scope("inventory")
+        .query(
+            "SELECT count(*) from `airport`",
+            QueryOptions::new().server_timeout(Duration::from_secs(10)),
+        )
+        .await?;
+    // #end::timeout[]
 
     Ok(())
 }

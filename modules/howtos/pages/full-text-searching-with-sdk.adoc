@@ -24,7 +24,17 @@ The examples below use these imports:
 include::devguide:example$src/search.rs[tag=imports,indent=0]
 ----
 
-Search queries are executed at Cluster level (not bucket or collection).
+Search queries are executed at the Scope level.
+
+The examples search an index called `travel-sample-index-hotel-description`.
+
+:search-index: travel-sample-index-hotel-description
+:search-index-description:
+:search-index-scoped:
+:search-index-scope-only:
+
+include::{version-common}@sdk:shared:partial$search-index-prerequisites.adoc[]
+
 Here is a simple MatchQuery that looks for the text “swanky” using a defined index:
 
 [source,rust]
@@ -34,7 +44,7 @@ include::devguide:example$src/search.rs[tag=basicsearch,indent=0]
 
 All simple query types are created in the same manner.
 Some have additional properties, which can be seen in common query type descriptions.
-Couchbase Search Service's xref:{version-server}@server:fts:fts-query-types.adoc[range of query types] enable powerful searching using multiple options, to ensure results are just within the range wanted.
+Couchbase Search Service's xref:{version-server}@server:search:search-request-params.adoc#query-object[range of query types] enable powerful searching using multiple options, to ensure results are just within the range wanted.
 
 
 [TIP]

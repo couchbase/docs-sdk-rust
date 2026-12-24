@@ -77,6 +77,9 @@ include::devguide:example$src/start_using.rs[tag=bucket-wait-until-ready,indent=
 If not present, then the first Key Value (KV) operation on the bucket will wait for it to be ready.
 Any issues opening that bucket (for instance, if it does not exist), will result in an error being returned from that data operation.
 
+By default, `wait_until_ready` waits for all available services.
+To wait for the services your application uses, pass them in https://docs.rs/couchbase/latest/couchbase/options/diagnostic_options/struct.WaitUntilReadyOptions.html[`WaitUntilReadyOptions`], for example `WaitUntilReadyOptions::new().service_types(vec![ServiceType::KV, ServiceType::QUERY])`.
+
 Other timeout issues may occur when using the SDK located geographically separately from the Couchbase Server cluster --
 this is xref:project-docs:compatibility.adoc#network-requirements[not recommended in production deployments], but often occurs during development.
 See the <<working-in-the-cloud,Cloud section>> below for some suggestions of settings adjustments.
@@ -102,6 +105,17 @@ nodeA.example.com,nodeB.example.com
 ----
 127.0.0.1?io.networkResolution=external&timeout.kvTimeout=10s
 ----
+
+Mutation tokens are enabled by default.
+They're needed for queries that use `ScanConsistency::AtPlus`, and for searches that use `consistent_with`.
+To save a small amount of network traffic when you do not need them, set the `enable_mutation_tokens` parameter to `false`:
+
+.Connection string with mutation tokens turned off
+----
+127.0.0.1?enable_mutation_tokens=false
+----
+
+You can also call `enable_mutation_tokens(false)` on the `KvOptions` that you pass to `ClusterOptions::kv_options`.
 
 The full list of recognized parameters is documented in the xref:ref:client-settings.adoc[client settings] reference.
 
@@ -177,6 +191,14 @@ The next step is to enable encryption and pass it the path to the certificate fi
 include::devguide:example$src/start_using.rs[tag=secure-connection,indent=0]
 ----
 
+If you have the CA certificate as a string instead of a file, use `CertificateDer::from_pem_slice`, a method of the `PemObject` trait.
+In this sample, `ca_pem` is a string that holds the certificate text, including the `BEGIN CERTIFICATE` and `END CERTIFICATE` lines.
+
+[source,rust]
+----
+include::devguide:example$src/start_using.rs[tag=secure-connection-string,indent=0]
+----
+
 If you want to verify it's actually working, you can use a tool like [.cmd]`tcpdump`.
 For example, an unencrypted upsert request looks like this (using `sudo tcpdump -i lo0 -A -s 0 port 11210`):
 
@@ -195,6 +217,53 @@ E.....@.@.............+....Z.'yZ..#........
 --
 ====
 
+
+[#hostname-validation]
+=== Hostname Validation
+
+When you connect with TLS, the SDK checks that the address it connects to matches an address in the server's certificate.
+If the address does not match, the SDK refuses to connect.
+
+During development, use `127.0.0.1` in the connection string instead of `localhost` when you connect to a local single-node cluster.
+
+If you must turn off this check, build the SDK with the `native-tls` Cargo feature, which is not enabled by default:
+
+[source,toml,subs="attributes+"]
+----
+couchbase = { version = "{sdk_current_version}", features = ["native-tls"] }
+----
+
+Then set `danger_accept_invalid_hostnames(true)` in `TlsOptions`:
+
+[source,rust]
+----
+let cluster = Cluster::connect(
+    "couchbases://node1.example.com",
+    ClusterOptions::new(Authenticator::PasswordAuthenticator(
+        PasswordAuthenticator::new(username, password),
+    ))
+    .tls_options(TlsOptions::new().danger_accept_invalid_hostnames(true)),
+)
+.await?;
+----
+
+With the `native-tls` feature, `add_ca_certificate` takes a different certificate type.
+If you add your cluster's certificate, add `tokio-native-tls = "0.3"` to your dependencies, and load the certificate with this code:
+
+[source,rust]
+----
+let pem = std::fs::read("/path/to/cluster-root-certificate.pem")?;
+let ca_cert = tokio_native_tls::native_tls::Certificate::from_pem(&pem)?;
+----
+
+When you fix the address or the certificate, remove both the setting and the `native-tls` feature.
+
+[WARNING]
+====
+With hostname validation off, the SDK accepts a trusted certificate that was issued for a different host, so it does not detect some attacks.
+Turn it off only if you understand the risk.
+It's almost always better to fix the cause, such as the address in the connection string or the names in the certificate.
+====
 
 
 == Alternate Addresses and Custom Ports

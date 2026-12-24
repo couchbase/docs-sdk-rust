@@ -11,8 +11,12 @@ pub async fn upsert(collection: Collection) -> Result<(), ExamplesError> {
     // #tag::upsert[]
     let result = collection
         .mutate_in(
-            "customer123",
-            &[MutateInSpec::upsert("email", "dougr96@hotmail.com", None)?],
+            "hotel_1368",
+            &[MutateInSpec::upsert(
+                "email",
+                "hotel1368@example.com",
+                None,
+            )?],
             None,
         )
         .await;
@@ -34,8 +38,12 @@ pub async fn insert(collection: Collection) -> Result<(), ExamplesError> {
     // #tag::insert[]
     let result = collection
         .mutate_in(
-            "customer123",
-            &[MutateInSpec::insert("email", "dougr96@hotmail.com", None)?],
+            "hotel_1368",
+            &[MutateInSpec::insert(
+                "email",
+                "hotel1368@example.com",
+                None,
+            )?],
             None,
         )
         .await;
@@ -63,10 +71,10 @@ pub async fn combine(collection: Collection) -> Result<(), ExamplesError> {
     let result = {
         match collection
             .lookup_in(
-                "customer123",
+                "hotel_1368",
                 &[
-                    LookupInSpec::get("addresses.delivery.country", None),
-                    LookupInSpec::exists("addresses.delivery.country", None),
+                    LookupInSpec::get("country", None),
+                    LookupInSpec::exists("country", None),
                 ],
                 None,
             )
@@ -98,10 +106,10 @@ pub async fn combine_mutate(collection: Collection) -> Result<(), ExamplesError>
     // #tag::combine_mutate[]
     let result = collection
         .mutate_in(
-            "customer123",
+            "hotel_1368",
             &[
-                MutateInSpec::remove("addresses.billing", None),
-                MutateInSpec::replace("email", "dougr96@hotmail.com", None)?,
+                MutateInSpec::remove("fax", None),
+                MutateInSpec::replace("email", "hotel1368@example.com", None)?,
             ],
             None,
         )
@@ -133,11 +141,7 @@ pub async fn vattr_expiry(collection: Collection) -> Result<(), ExamplesError> {
 pub async fn get(collection: Collection) -> Result<(), ExamplesError> {
     // #tag::get[]
     let result = collection
-        .lookup_in(
-            "customer123",
-            &[LookupInSpec::get("addresses.delivery.country", None)],
-            None,
-        )
+        .lookup_in("hotel_1368", &[LookupInSpec::get("country", None)], None)
         .await?;
 
     let country: String = result.content_as(0)?;
@@ -151,11 +155,8 @@ pub async fn exists(collection: Collection) -> Result<(), ExamplesError> {
     // #tag::exists[]
     let result = collection
         .lookup_in(
-            "customer123",
-            &[LookupInSpec::exists(
-                "addresses.delivery.does_not_exist",
-                None,
-            )],
+            "hotel_1368",
+            &[LookupInSpec::exists("geo.does_not_exist", None)],
             None,
         )
         .await?;
@@ -171,10 +172,10 @@ pub async fn array_append(collection: Collection) -> Result<(), ExamplesError> {
     // #tag::array_append[]
     let result = collection
         .mutate_in(
-            "customer123",
+            "hotel_1368",
             &[MutateInSpec::array_append(
-                "purchases.complete",
-                &[777],
+                "public_likes",
+                &["Mike Rutherford"],
                 None,
             )?],
             None,
@@ -182,7 +183,7 @@ pub async fn array_append(collection: Collection) -> Result<(), ExamplesError> {
         .await;
     // #end::array_append[]
 
-    // purchases.complete is now [339, 976, 442, 666, 777]
+    // public_likes is now ["Georgette Rutherford V", ..., "Laila Ernser", "Mike Rutherford"]
 
     Ok(())
 }
@@ -191,10 +192,10 @@ pub async fn array_prepend(collection: Collection) -> Result<(), ExamplesError> 
     // #tag::array_prepend[]
     let result = collection
         .mutate_in(
-            "customer123",
+            "hotel_1368",
             &[MutateInSpec::array_prepend(
-                "purchases.abandoned",
-                &[18],
+                "public_likes",
+                &["John Smith"],
                 None,
             )?],
             None,
@@ -202,16 +203,18 @@ pub async fn array_prepend(collection: Collection) -> Result<(), ExamplesError> 
         .await;
     // #end::array_prepend[]
 
-    // purchases.abandoned is now [18, 157, 49, 999]
+    // public_likes is now ["John Smith", "Georgette Rutherford V", ...]
 
     Ok(())
 }
 
 pub async fn array_document(collection: Collection) -> Result<(), ExamplesError> {
     // #tag::array_document[]
+    collection.upsert("my_array", json!([]), None).await?;
+
     let result = collection
         .mutate_in(
-            "customer123",
+            "my_array",
             &[MutateInSpec::array_append("", &["some element"], None)?],
             None,
         )
@@ -227,7 +230,7 @@ pub async fn array_upsert(collection: Collection) -> Result<(), ExamplesError> {
     // #tag::array_upsert[]
     let result = collection
         .mutate_in(
-            "customer123",
+            "hotel_1368",
             &[MutateInSpec::array_append(
                 "some.array",
                 &["hello world"],
@@ -245,10 +248,10 @@ pub async fn array_add_unique(collection: Collection) -> Result<(), ExamplesErro
     // #tag::array_add_unique[]
     collection
         .mutate_in(
-            "customer123",
+            "hotel_1368",
             &[MutateInSpec::array_add_unique(
-                "purchases.complete",
-                95,
+                "public_likes",
+                "Terry Smith",
                 None,
             )?],
             None,
@@ -257,17 +260,17 @@ pub async fn array_add_unique(collection: Collection) -> Result<(), ExamplesErro
 
     match collection
         .mutate_in(
-            "customer123",
+            "hotel_1368",
             &[MutateInSpec::array_add_unique(
-                "purchases.complete",
-                95,
+                "public_likes",
+                "Terry Smith",
                 None,
             )?],
             None,
         )
         .await
     {
-        Ok(_) => println!("Added 95 to the array"),
+        Ok(_) => println!("Added Terry Smith to the array"),
         Err(e) => match e.kind() {
             couchbase::error::ErrorKind::PathExists => {
                 println!("Path already exists");
@@ -296,11 +299,25 @@ pub async fn array_insert(collection: Collection) -> Result<(), ExamplesError> {
     Ok(())
 }
 
+pub async fn array_replace(collection: Collection) -> Result<(), ExamplesError> {
+    // #tag::array_replace[]
+    let result = collection
+        .mutate_in(
+            "hotel_1368",
+            &[MutateInSpec::replace("public_likes[0]", "Mike Rutherford", None)?],
+            None,
+        )
+        .await;
+    // #end::array_replace[]
+
+    Ok(())
+}
+
 pub async fn counter_increment(collection: Collection) -> Result<(), ExamplesError> {
     // #tag::counter_increment[]
     let result = collection
         .mutate_in(
-            "customer123",
+            "hotel_1368",
             &[MutateInSpec::increment("logins", 1, None)?],
             None,
         )
@@ -338,7 +355,7 @@ pub async fn create_path(collection: Collection) -> Result<(), ExamplesError> {
     // #tag::create_path[]
     let result = collection
         .mutate_in(
-            "customer123",
+            "hotel_1368",
             &[MutateInSpec::upsert(
                 "level_0.level_1.foo.bar.phone",
                 json!({"num": "311-555-0101", "ext": 16}),
@@ -358,10 +375,10 @@ pub async fn concurrent_subdoc_operations(collection: Collection) -> Result<(), 
     let handle1 = tokio::spawn(async move {
         collection1
             .mutate_in(
-                "customer123",
+                "hotel_1368",
                 &[MutateInSpec::array_append(
-                    "purchases.complete",
-                    &[99],
+                    "public_likes",
+                    &["Ann Smith"],
                     None,
                 )?],
                 None,
@@ -372,10 +389,10 @@ pub async fn concurrent_subdoc_operations(collection: Collection) -> Result<(), 
     let handle2 = tokio::spawn(async move {
         collection
             .mutate_in(
-                "customer123",
+                "hotel_1368",
                 &[MutateInSpec::array_append(
-                    "purchases.abandoned",
-                    &[101],
+                    "reviews",
+                    &[json!({"author": "Nedra Cronin", "content": "Very nice hotel"})],
                     None,
                 )?],
                 None,
@@ -416,6 +433,44 @@ pub async fn durability(collection: Collection) -> Result<(), ExamplesError> {
         )
         .await?;
     // #end::durability[]
+
+    Ok(())
+}
+
+pub async fn xattr_write(collection: Collection) -> Result<(), ExamplesError> {
+    // #tag::xattr_write[]
+    collection
+        .mutate_in(
+            "hotel_1368",
+            &[MutateInSpec::upsert(
+                "audit.reviewed_by",
+                "jsmith",
+                UpsertSpecOptions::new().xattr(true).create_path(true),
+            )?],
+            None,
+        )
+        .await?;
+    // #end::xattr_write[]
+
+    Ok(())
+}
+
+pub async fn xattr_read(collection: Collection) -> Result<(), ExamplesError> {
+    // #tag::xattr_read[]
+    let result = collection
+        .lookup_in(
+            "hotel_1368",
+            &[LookupInSpec::get(
+                "audit.reviewed_by",
+                GetSpecOptions::new().xattr(true),
+            )],
+            None,
+        )
+        .await?;
+
+    let reviewer = result.content_as::<String>(0)?;
+    println!("Reviewed by: {reviewer}"); // jsmith
+    // #end::xattr_read[]
 
     Ok(())
 }
