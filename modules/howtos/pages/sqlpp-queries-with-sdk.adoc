@@ -40,6 +40,9 @@ The above example demonstrates returning the results as `serde_json::Value`, a f
 
 `rows` can be deserialized into any type that implements `serde::DeserializeOwned`.
 
+If a query fails, the SDK returns an error of a kind such as `ErrorKind::ParsingFailure` or `ErrorKind::PlanningFailure`.
+For what each error means, see xref:ref:error-codes.adoc[].
+
 // Please see xref:json.adoc[this guide] for more information on the supported ways of working with JSON.
 
 include::howtos:partial$n1ql-placeholders.adoc[]
