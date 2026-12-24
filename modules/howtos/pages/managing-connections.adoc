@@ -106,6 +106,17 @@ nodeA.example.com,nodeB.example.com
 127.0.0.1?io.networkResolution=external&timeout.kvTimeout=10s
 ----
 
+Mutation tokens are enabled by default.
+They're needed for queries that use `ScanConsistency::AtPlus`, and for searches that use `consistent_with`.
+To save a small amount of network traffic when you do not need them, set the `enable_mutation_tokens` parameter to `false`:
+
+.Connection string with mutation tokens turned off
+----
+127.0.0.1?enable_mutation_tokens=false
+----
+
+You can also call `enable_mutation_tokens(false)` on the `KvOptions` that you pass to `ClusterOptions::kv_options`.
+
 The full list of recognized parameters is documented in the xref:ref:client-settings.adoc[client settings] reference.
 
 === Connection Lifecycle
