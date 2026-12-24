@@ -3,6 +3,30 @@ use couchbase::collection::Collection;
 use couchbase::transcoding::{raw_binary, raw_json, raw_string};
 use serde::de::DeserializeOwned;
 
+pub async fn stored_fields(collection: Collection) -> Result<(), ExamplesError> {
+    // #tag::stored-fields[]
+    #[derive(serde::Serialize, serde::Deserialize)]
+    struct Account {
+        username: String,
+        email: String,
+        #[serde(skip)]
+        session_id: String,
+    }
+
+    let account = Account {
+        username: "jsmith".to_string(),
+        email: "jsmith@example.com".to_string(),
+        session_id: "a1b2c3".to_string(),
+    };
+
+    collection.upsert("account-jsmith", &account, None).await?;
+
+    // Stored document: {"username":"jsmith","email":"jsmith@example.com"}
+    // #end::stored-fields[]
+
+    Ok(())
+}
+
 pub async fn raw_json_transcoder(collection: Collection) -> Result<(), ExamplesError> {
     // #tag::raw_json_transcoder[]
     let value = r#"{"type":"raw_json","name":"Raw JSON Example"}"#;

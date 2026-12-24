@@ -27,6 +27,22 @@ The information in this page is only needed if the application has an advanced u
 
 By default, the SDK will use `couchbase::transcoding::json` for serialization and deserialization, which leverages `serde_json`.
 
+[#choosing-which-fields-to-store]
+=== Choosing Which Fields to Store
+
+To store some fields of a struct and leave out the rest, add the `#[serde(skip)]` https://serde.rs/field-attrs.html[attribute] to each field to leave out.
+When you read the document into the same struct, the field gets its default value, so its type must implement `Default`.
+
+This struct stores `username` and `email`, and leaves out `session_id`:
+
+[source,rust]
+----
+include::devguide:example$src/transcoding.rs[tag=stored-fields,indent=0]
+----
+
+When you replace a document, the new JSON becomes the whole document, so any field that you leave out is removed.
+To read or change some fields of a stored document, use xref:howtos:subdocument-operations.adoc[Sub-Document operations].
+
 == RawJsonTranscoder
 
 The RawJsonTranscoder provides the ability for the application to explicitly specify that the data they are storing or retrieving is JSON.
