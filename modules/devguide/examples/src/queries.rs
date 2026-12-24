@@ -266,6 +266,19 @@ pub async fn cluster_level_query(cluster: Cluster) -> Result<(), ExamplesError> 
     Ok(())
 }
 
+pub async fn create_rabitq_index(cluster: Cluster) -> Result<(), ExamplesError> {
+    // #tag::rabitqindex[]
+    let statement = r#"
+        CREATE VECTOR INDEX `color_desc_rabitq`
+          ON `vector-sample`.`color`.`rgb`(`embedding_vector_dot` VECTOR)
+          WITH { "dimension": 1536, "similarity": "L2", "description": "IVF,RaBitQ" }
+    "#;
+
+    cluster.query(statement, None).await?;
+    // #end::rabitqindex[]
+    Ok(())
+}
+
 pub async fn hyperscale_index(cluster: Cluster) -> Result<(), ExamplesError> {
     // #tag::hyperscale[]
     let statement =
