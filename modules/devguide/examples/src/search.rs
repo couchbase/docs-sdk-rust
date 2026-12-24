@@ -3,7 +3,7 @@ use couchbase::mutation_state::MutationState;
 // #tag::imports[]
 use couchbase::options::search_options::SearchOptions;
 use couchbase::scope::Scope;
-use couchbase::search::queries::{MatchAllQuery, MatchQuery, Query};
+use couchbase::search::queries::{MatchAllQuery, MatchOperator, MatchQuery, Query};
 use couchbase::search::request::SearchRequest;
 use couchbase::search::vector::{VectorQuery, VectorSearch};
 use futures::StreamExt;
@@ -75,6 +75,54 @@ pub async fn handling_results(scope: Scope) -> Result<(), ExamplesError> {
     let total_hits = metadata.metrics.total_hits;
     let success_count = metadata.metrics.max_score;
     // #end::handlingresults[]
+
+    Ok(())
+}
+
+pub async fn match_operator(scope: Scope) -> Result<(), ExamplesError> {
+    // #tag::matchoperator[]
+    let mut result = scope
+        .search(
+            "travel-sample-index-hotel-description",
+            SearchRequest::with_search_query(Query::Match(
+                MatchQuery::new("swanky hotel").operator(MatchOperator::And),
+            )),
+            SearchOptions::new().limit(10),
+        )
+        .await?;
+    // #end::matchoperator[]
+
+    let mut rows = result.rows();
+    while let Some(row) = rows.next().await {
+        println!("{}", row?.id);
+    }
+
+    Ok(())
+}
+
+pub async fn locations(scope: Scope) -> Result<(), ExamplesError> {
+    // #tag::locations[]
+    let mut result = scope
+        .search(
+            "travel-sample-index-hotel-description",
+            SearchRequest::with_search_query(Query::Match(MatchQuery::new("swanky"))),
+            SearchOptions::new().include_locations(true),
+        )
+        .await?;
+
+    let mut rows = result.rows();
+    while let Some(row) = rows.next().await {
+        let row = row?;
+        if let Some(locations) = &row.locations {
+            for location in locations.get_all() {
+                println!(
+                    "{}: {} in {}, start {}, end {}",
+                    row.id, location.term, location.field, location.start, location.end
+                );
+            }
+        }
+    }
+    // #end::locations[]
 
     Ok(())
 }

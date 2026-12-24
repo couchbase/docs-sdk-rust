@@ -241,7 +241,8 @@ pub async fn cas_mismatch(collection: Collection) -> Result<(), ExamplesError> {
 
 pub async fn durability_ambiguous(collection: Collection) -> Result<(), ExamplesError> {
     // #tag::durability-ambiguous[]
-    let mut guard = 3;
+    let initial_guard = 3;
+    let mut guard = initial_guard;
     let doc = json!({"foo": "bar"});
 
     loop {
@@ -272,6 +273,10 @@ pub async fn durability_ambiguous(collection: Collection) -> Result<(), Examples
                     // The logic here is that if we failed to insert on the first attempt then
                     // it's a true error, otherwise we retried due to an ambiguous error, and
                     // it's ok to continue as the operation was actually successful.
+                    if guard == initial_guard {
+                        return Err(ExamplesError::from(e));
+                    }
+
                     println!("Document insert successful");
                     return Ok(());
                 }
