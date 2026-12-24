@@ -153,7 +153,7 @@ Simply initialize the document with an empty array and then use the empty path f
 include::devguide:example$src/subdocument.rs[tag=array_document,indent=0]
 ----
 
-If you wish to create an array if it does not exist and also push elements to it within the same operation you may use the <<subdoc_create_path,_createPath_>> option:
+If you wish to create an array if it does not exist and also push elements to it within the same operation you may use the <<subdoc_create_path,_create_path_>> option:
 
 [source,rust]
 ----
@@ -210,7 +210,7 @@ include::devguide:example$src/subdocument.rs[tag=counter_decrement,indent=0]
 ----
 
 The existing value for counter operations must be within range of a 64 bit signed integer.
-If the value does not exist, the operation will create it (and its parents, if _createPath_ is enabled).
+If the value does not exist, the operation will create it (and its parents, if _create_path_ is enabled).
 
 Note that there are several differences as compared to the full-document counter operations:
 
@@ -260,7 +260,7 @@ Attempting to perform such an operation would result in a Path Not Found error.
 
 By default the automatic creation of parents is disabled, as a simple typo in application code can result in a rather confusing document structure.
 Sometimes it is necessary to have the server create the hierarchy however.
-In this case, the _createPath_ option may be used.
+In this case, the _create_path_ option may be used.
 
 [source,rust]
 ----
