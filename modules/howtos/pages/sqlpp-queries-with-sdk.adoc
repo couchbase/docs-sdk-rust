@@ -52,6 +52,21 @@ And the `AtPlus` level is set with `ScanConsistency::AtPlus(state)`, where `stat
 include::devguide:example$src/queries.rs[tag=atplus,indent=0]
 ----
 
+== Timeout
+
+Use the `server_timeout` option to set how long the server can take to run a query.
+If you don't set it, the server's xref:{version-server}@server:n1ql:n1ql-manage/query-settings.adoc#timeout-srv[`timeout` setting] applies, which is off by default.
+
+[source,rust]
+----
+include::devguide:example$src/queries.rs[tag=timeout,indent=0]
+----
+
+When the time runs out, the SDK returns an error of the kind `ErrorKind::ServerTimeout`.
+
+To limit how long your application waits, wrap the query in `tokio::time::timeout`.
+See xref:concurrent-async-apis.adoc#timeouts[Timeouts] for an example.
+
 == Returning Results as Your Own Type
 
 The Rust SDK supports returning {sqlpp} results directly as Rust struct types.
