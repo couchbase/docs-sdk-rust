@@ -45,8 +45,10 @@ pub async fn adhoc_query(cluster: Cluster) -> Result<(), ExamplesError> {
         .bucket("travel-sample")
         .scope("inventory")
         .query(
-            "SELECT count(*) from `airport`",
-            QueryOptions::new().ad_hoc(false),
+            "SELECT count(*) FROM `airport` WHERE country = $1",
+            QueryOptions::new()
+                .ad_hoc(false)
+                .add_positional_parameter("France")?,
         )
         .await?;
     // #end::adhocquery[]
