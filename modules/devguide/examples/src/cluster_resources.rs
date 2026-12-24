@@ -15,6 +15,7 @@ async fn bucket_manager(cluster: Cluster) {
     let bucket_manager = cluster.buckets();
 
     let bucket = BucketSettings::new("hello")
+        .ram_quota_mb(150)
         .flush_enabled(false)
         .replica_indexes(false)
         .num_replicas(1)
