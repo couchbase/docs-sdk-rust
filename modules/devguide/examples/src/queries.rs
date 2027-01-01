@@ -6,7 +6,7 @@ use couchbase::options::cluster_options::ClusterOptions;
 use couchbase::options::query_index_mgmt_options::{
     CreatePrimaryQueryIndexOptions, CreateQueryIndexOptions,
 };
-use couchbase::options::query_options::{QueryOptions, ScanConsistency};
+use couchbase::options::query_options::{QueryOptions, ReplicaLevel, ScanConsistency};
 use couchbase::scope::Scope;
 use futures_util::StreamExt;
 use serde::Deserialize;
@@ -115,6 +115,21 @@ pub async fn timeout_query(cluster: Cluster) -> Result<(), ExamplesError> {
         )
         .await?;
     // #end::timeout[]
+
+    Ok(())
+}
+
+pub async fn use_replica_query(cluster: Cluster) -> Result<(), ExamplesError> {
+    // #tag::use-replica[]
+    let result = cluster
+        .bucket("travel-sample")
+        .scope("inventory")
+        .query(
+            "SELECT * FROM `airline` LIMIT 10",
+            QueryOptions::new().use_replica(ReplicaLevel::On),
+        )
+        .await?;
+    // #end::use-replica[]
 
     Ok(())
 }
