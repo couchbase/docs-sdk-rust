@@ -1,5 +1,7 @@
 use crate::examples_error::ExamplesError;
-use couchbase::authenticator::{Authenticator, CertificateAuthenticator, PasswordAuthenticator};
+use couchbase::authenticator::{
+    Authenticator, CertificateAuthenticator, JwtAuthenticator, PasswordAuthenticator,
+};
 use couchbase::cluster::Cluster;
 use couchbase::options::cluster_options::{ClusterOptions, TlsOptions};
 use tokio_rustls::rustls::pki_types::pem::PemObject;
@@ -40,6 +42,32 @@ async fn certificate() -> Result<(), ExamplesError> {
     )
     .await?;
     // end::certificate[]
+
+    Ok(())
+}
+
+fn get_token() -> String {
+    "your-jwt".to_string()
+}
+
+async fn jwt() -> Result<(), ExamplesError> {
+    // tag::jwt-connect[]
+    // Replace get_token() with code that gets a token from your identity provider.
+    let authenticator = JwtAuthenticator::new(get_token());
+
+    let cluster = Cluster::connect(
+        "couchbases://your-ip",
+        ClusterOptions::new(Authenticator::JwtAuthenticator(authenticator)),
+    )
+    .await?;
+    // end::jwt-connect[]
+
+    // tag::jwt-refresh[]
+    let new_authenticator = JwtAuthenticator::new(get_token());
+    cluster
+        .set_authenticator(Authenticator::JwtAuthenticator(new_authenticator))
+        .await?;
+    // end::jwt-refresh[]
 
     Ok(())
 }
