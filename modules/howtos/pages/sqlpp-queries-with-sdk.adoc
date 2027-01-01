@@ -70,6 +70,19 @@ When the time runs out, the SDK returns an error of the kind `ErrorKind::ServerT
 To limit how long your application waits, wrap the query in `tokio::time::timeout`.
 See xref:concurrent-async-apis.adoc#timeouts[Timeouts] for an example.
 
+== Read from Replica
+
+include::{version-common}@sdk:shared:partial$query-read-from-replica.adoc[tag=intro]
+
+[source,rust]
+----
+include::devguide:example$src/queries.rs[tag=use-replica,indent=0]
+----
+
+include::{version-common}@sdk:shared:partial$query-read-from-replica.adoc[tag=details]
+
+If the cluster runs a version earlier than Couchbase Server 7.6, the SDK returns an error of the kind `ErrorKind::OtherFailure`, and the server's message is in the error's context.
+
 == Returning Results as Your Own Type
 
 The Rust SDK supports returning {sqlpp} results directly as Rust struct types.
